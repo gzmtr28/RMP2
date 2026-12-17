@@ -33,9 +33,7 @@ export const createStore = (
             // Runtime state deliberately contains transient Sets, so it is excluded
             // from persistence and the serializable state check is disabled.
             // https://stackoverflow.com/questions/61704805/getting-an-error-a-non-serializable-value-was-detected-in-the-state-when-using
-            const middleware = getDefaultMiddleware({ serializableCheck: false }).prepend(
-                lineDefinitionMiddleware
-            );
+            const middleware = getDefaultMiddleware({ serializableCheck: false }).prepend(lineDefinitionMiddleware);
             // Keeping the two branches as separate tuples preserves the thunk
             // middleware's dispatch extension, which is lost when the conditional
             // array is spread into `prepend`.
