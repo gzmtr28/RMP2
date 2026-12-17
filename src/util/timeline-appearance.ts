@@ -38,10 +38,10 @@ export const normalizeAppearanceSnapshot = (value: unknown): TimelineAppearanceS
 export const snapshotFromGraph = (graph: TimelineGraph, id: Id): TimelineAppearanceSnapshot => {
     const attrs = isNodeTimelineEntry(id)
         ? graph.hasNode(id as NodeId)
-            ? (structuredClone(graph.getNodeAttributes(id as NodeId)) as Record<string, unknown>)
+            ? (structuredClone(graph.getNodeAttributes(id as NodeId)) as unknown as Record<string, unknown>)
             : {}
         : graph.hasEdge(id as LineId)
-          ? (structuredClone(graph.getEdgeAttributes(id as LineId)) as Record<string, unknown>)
+          ? (structuredClone(graph.getEdgeAttributes(id as LineId)) as unknown as Record<string, unknown>)
           : {};
     delete attrs.x;
     delete attrs.y;

@@ -24,7 +24,7 @@ const preparePointerCapture = (element: HTMLDivElement) => {
     element.releasePointerCapture = vi.fn();
 };
 const timeline: TimelineDocument = {
-    version: 2,
+    version: 3,
     track: [],
     audioTrack: [
         {

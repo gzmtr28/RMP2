@@ -56,8 +56,8 @@ const measureStationCoreBounds = (id: string, attrs: NodeAttributes): StationBou
     const cached = stationBoundsCache.get(cacheKey);
     if (cached) return cached;
     try {
-        const core = document.getElementById(`stn_core_${id}`);
-        const outer = document.getElementById(id);
+        const core = document.getElementById(`stn_core_${id}`) as SVGGraphicsElement | null;
+        const outer = document.getElementById(id) as SVGGraphicsElement | null;
         if (
             !core ||
             !outer ||
@@ -72,7 +72,7 @@ const measureStationCoreBounds = (id: string, attrs: NodeAttributes): StationBou
         // The outer <g id> is translated to the node position, so mapping the core bbox
         // into its space and adding the node coordinates yields graph-space bounds.
         const matrix = outerCtm.inverse().multiply(coreCtm);
-        const svg = core.ownerSVGElement;
+        const svg = core.ownerSVGElement as SVGSVGElement | null;
         if (!svg || typeof svg.createSVGPoint !== 'function') return undefined;
         const bb = core.getBBox();
         const corners: StationBounds = [Infinity, Infinity, -Infinity, -Infinity];

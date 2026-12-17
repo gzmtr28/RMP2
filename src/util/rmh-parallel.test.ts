@@ -1,6 +1,6 @@
 import { MultiDirectedGraph } from 'graphology';
 import { describe, expect, it } from 'vitest';
-import { NodeAttributes, EdgeAttributes, GraphAttributes } from '../constants/constants';
+import { NodeAttributes, EdgeAttributes, GraphAttributes, NodeId } from '../constants/constants';
 import { TimelineElementEntry, TimelineEntry } from '../constants/timeline';
 import { createConversionReport } from './archive-conversion';
 import { markParallelGroupOpenings } from './barc-timeline';
@@ -318,7 +318,7 @@ describe('RMH timeline disabled but line data retained', () => {
 });
 
 describe('BARC parallel opening groups', () => {
-    const entry = (id: string, refId: string, phase: 'enter' | 'exit'): TimelineElementEntry => ({
+    const entry = (id: string, refId: NodeId, phase: 'enter' | 'exit'): TimelineElementEntry => ({
         id,
         kind: 'node',
         refId,

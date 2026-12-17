@@ -186,7 +186,7 @@ export const resolveSlice = (pts: number[], fromPt: number, toPt: number): [numb
     return from < to ? [from, to] : [to, from];
 };
 
-interface AarcTimeSpan {
+export interface AarcTimeSpan {
     fromIndex: number;
     toIndex: number;
     time?: AarcLineTime;

@@ -453,7 +453,7 @@ describe('Timeline project import and sync', () => {
             parallelIndex: -1,
         } as EdgeAttributes);
         const timeline: TimelineDocument = {
-            version: 2,
+            version: 3,
             track: [
                 { id: 'keep', kind: 'node', refId: 'stn_keep', phase: 'enter', showAnimation: true },
                 { id: 'remove-node', kind: 'node', refId: 'stn_remove', phase: 'enter', showAnimation: true },

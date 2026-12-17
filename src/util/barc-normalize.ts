@@ -355,7 +355,7 @@ const resolveBarcTimeInner = (
  */
 export const resolveBarcTime = (value: number | string | undefined, timeVars: BarcTimeVar[] = []): number => {
     const result = resolveBarcTimeInner(value, timeVars, 0);
-    return result && Number.isFinite(result.ms) ? result.ms : NaN;
+    return result?.kind === 'date' && Number.isFinite(result.ms) ? result.ms : NaN;
 };
 
 const ACTION_ORDER: Record<BarcHistoryAction, number> = {

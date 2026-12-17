@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 const timeline: TimelineDocument = {
-    version: 2,
+    version: 3,
     track: [
         { id: 'a', kind: 'pause', duration: 1, position: 'after' },
         { id: 'b', kind: 'pause', duration: 10, position: 'after' },

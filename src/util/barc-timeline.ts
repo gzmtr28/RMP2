@@ -1,6 +1,6 @@
 import { MultiDirectedGraph } from 'graphology';
 import { nanoid } from 'nanoid';
-import { EdgeAttributes, GraphAttributes, LineId, NodeAttributes } from '../constants/constants';
+import { EdgeAttributes, GraphAttributes, Id, LineId, NodeAttributes } from '../constants/constants';
 import { LineDefinition } from '../constants/line-definitions';
 import { MiscNodeType } from '../constants/nodes';
 import {
@@ -339,7 +339,9 @@ const prepareBarcGraph = (
 ): PreparedBarc => {
     const parsed = JSON.parse(source);
     const raw = normalizeBarc(parsed, report);
-    raw.lines = normalizeAarcLines(raw.lines);
+    raw.lines = normalizeAarcLines(
+        raw.lines as unknown as Parameters<typeof normalizeAarcLines>[0]
+    ) as typeof raw.lines;
     const asOf = options.asOf ?? maxEventTime(raw);
     // Base appearance uses the asOf final name/colour (doc §6.1); historical colours become keyframes.
     for (const line of raw.lines) {
@@ -371,13 +373,18 @@ const prepareBarcGraph = (
     // BARC stores text sizes in config.textTagPlain and omits per-tag textOp.
     // Passing tags without textOp makes the AARC importer use its own default
     // size of 10, inflating every BARC text node tenfold.
-    const plainFontSize = raw.config?.textTagPlain?.fontSize ?? 1;
-    const subFontSize = raw.config?.textTagPlain?.subFontSize ?? 1;
-    const textTags = (raw.textTags ?? []).map(tag => ({
-        ...tag,
-        textOp: { ...tag.textOp, size: tag.textOp?.size ?? plainFontSize, color: tag.textOp?.color ?? '#000000' },
-        textSOp: { ...tag.textSOp, size: tag.textSOp?.size ?? subFontSize, color: tag.textSOp?.color ?? '#000000' },
-    }));
+    const plainConfig = (raw.config?.textTagPlain ?? {}) as { fontSize?: number; subFontSize?: number };
+    const plainFontSize = plainConfig.fontSize ?? 1;
+    const subFontSize = plainConfig.subFontSize ?? 1;
+    const textTags = (raw.textTags ?? []).map(tag => {
+        const textOp = (tag.textOp ?? {}) as { size?: number; color?: string };
+        const textSOp = (tag.textSOp ?? {}) as { size?: number; color?: string };
+        return {
+            ...tag,
+            textOp: { ...textOp, size: textOp.size ?? plainFontSize, color: textOp.color ?? '#000000' },
+            textSOp: { ...textSOp, size: textSOp.size ?? subFontSize, color: textSOp.color ?? '#000000' },
+        };
+    });
     const kernel = runAarcConversion(
         { ...raw, textTags } as unknown as AarcSave,
         graph,
@@ -485,7 +492,7 @@ export const convertBarcToRmp = async (
 
 interface SectionElement {
     kind: 'node' | 'edge';
-    id: string;
+    id: Id;
 }
 
 interface SectionBinding {
@@ -528,7 +535,7 @@ export const buildSectionBindings = (
             const elements: SectionElement[] = [];
             for (let i = span.fromIndex; i <= span.toIndex; i++) {
                 const nodeId = kernel.pointNodeIds.get(line.pts[i]);
-                if (nodeId && graph.hasNode(nodeId)) elements.push({ kind: 'node', id: nodeId });
+                if (nodeId && graph.hasNode(nodeId)) elements.push({ kind: 'node', id: nodeId as Id });
                 for (const edgeId of segmentPairs[i] ?? []) {
                     if (!graph.hasEdge(edgeId)) continue;
                     const claimedId = claimed.get(edgeId);
@@ -540,10 +547,10 @@ export const buildSectionBindings = (
                         const cloneId = `line_${nanoid(10)}`;
                         graph.addDirectedEdgeWithKey(cloneId, source, target, { ...attrs, parallelIndex: -1 });
                         claimed.set(edgeId, cloneId);
-                        elements.push({ kind: 'edge', id: cloneId });
+                        elements.push({ kind: 'edge', id: cloneId as Id });
                     } else if (!claimedId) {
                         claimed.set(edgeId, edgeId);
-                        elements.push({ kind: 'edge', id: edgeId });
+                        elements.push({ kind: 'edge', id: edgeId as Id });
                     }
                 }
             }
@@ -563,7 +570,7 @@ export const buildSectionBindings = (
     const usedEdges = new Set(
         sections.flatMap(section => section.elements.filter(e => e.kind === 'edge').map(e => e.id))
     );
-    const unassigned = graph.filterEdges(id => id.startsWith('line_') && !usedEdges.has(id));
+    const unassigned = graph.filterEdges(id => id.startsWith('line_') && !usedEdges.has(id as Id));
     if (unassigned.length) {
         report.approximated.push({
             feature: 'edges outside any history section',
@@ -1145,7 +1152,7 @@ export const convertBarcToRmc = async (
             type: 'keyframe',
             refKind: 'node',
             refId: nodeId,
-            appearance: { attrs: snapshotFromGraph(graph, nodeId).attrs },
+            appearance: { attrs: snapshotFromGraph(graph, nodeId as Id).attrs },
             order: Number.MAX_SAFE_INTEGER,
         });
     }
@@ -1224,7 +1231,7 @@ export const convertBarcToRmc = async (
         const [source, target] = graph.extremities(id);
         const from = graph.getNodeAttributes(source);
         const to = graph.getNodeAttributes(target);
-        edgeLengths.set(id, Math.hypot(to.x - from.x, to.y - from.y));
+        edgeLengths.set(id as LineId, Math.hypot(to.x - from.x, to.y - from.y));
     }
     const playback = createVideoTimelinePlayback(
         graph,
@@ -1257,7 +1264,7 @@ export const convertBarcToRmc = async (
             createTimelineOverlayModule('line-identity', 'top-left'),
             createTimelineOverlayModule('line-length', 'top-left'),
         ],
-        fixedResources: [...fixedIds],
+        fixedResources: [...fixedIds] as Id[],
     };
 
     // Assets: textTagIcons (§6.6 collectAssets)
