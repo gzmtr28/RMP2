@@ -1485,7 +1485,7 @@ const prepareVideoRenderer = async (
         });
         edges.forEach(id => {
             if (!graph.hasEdge(id)) return;
-            const [sourceId, targetId] = graph.extremities(id);
+            const [sourceId, targetId] = graph.extremities(id) as [NodeId, NodeId];
             for (const nodeId of [sourceId, targetId]) {
                 if (nodes.has(nodeId) || !cameraGraph.hasNode(nodeId)) continue;
                 const attrs = cameraGraph.getNodeAttributes(nodeId);
@@ -1957,7 +1957,9 @@ const prepareVideoRenderer = async (
         for (const id of baseStationKeys.keys()) {
             const variant = appearance.stations.get(id);
             const key = variant?.key ?? VIDEO_FRAME_BASE_VARIANT;
-            const signature = variant ? stationAppearanceSignature(variant.attrs as Record<string, unknown>) : '';
+            const signature = variant
+                ? stationAppearanceSignature(variant.attrs as unknown as Record<string, unknown>)
+                : '';
             const previousSignature = lastStationSignatures.get(id);
             const discreteChange = previousSignature !== undefined && previousSignature !== signature;
             lastStationSignatures.set(id, signature);

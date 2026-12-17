@@ -63,7 +63,7 @@ const makeGraph = () => {
     return graph;
 };
 
-const emptyDocument = (): TimelineDocument => ({ version: 2, track: [] });
+const emptyDocument = (): TimelineDocument => ({ version: 3, track: [] });
 
 describe('timeline overlay moves', () => {
     const a = createTimelineOverlayModule('date', 'top-left', 'a');
@@ -497,7 +497,7 @@ describe('timeline utilities', () => {
     it('should report only graph entries that are not already on the timeline', () => {
         const graph = makeGraph();
         const coverage = getTimelineCoverage(graph, {
-            version: 2,
+            version: 3,
             track: [
                 { id: 'clip_1', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'clip_deleted', kind: 'edge', refId: 'line_deleted', phase: 'enter', showAnimation: true },
@@ -514,7 +514,7 @@ describe('timeline utilities', () => {
     it('should mark coverage complete when every current graph entry is on the timeline', () => {
         const graph = makeGraph();
         const coverage = getTimelineCoverage(graph, {
-            version: 2,
+            version: 3,
             track: [
                 { id: 'clip_1', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'clip_2', kind: 'node', refId: 'stn_b', phase: 'enter', showAnimation: true },
@@ -532,7 +532,7 @@ describe('timeline utilities', () => {
     it('should compute visibility and keyframe positions at the cursor', () => {
         const graph = makeGraph();
         const document: TimelineDocument = {
-            version: 2,
+            version: 3,
             track: [
                 { id: 'clip_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'key_a1', kind: 'keyframe', refId: 'stn_a', x: 30, y: 40 },
@@ -578,7 +578,7 @@ describe('timeline utilities', () => {
     it('should keep a visible line when its stations are not visible', () => {
         const graph = makeGraph();
         const document: TimelineDocument = {
-            version: 2,
+            version: 3,
             track: [{ id: 'line_ab', kind: 'edge', refId: 'line_ab', phase: 'enter', showAnimation: true }],
         };
 

@@ -29,14 +29,14 @@ export const createStore = (
 ) =>
     configureStore({
         reducer: rootReducer,
-        middleware: getDefaultMiddleware =>
+        middleware: getDefaultMiddleware => {
             // Runtime state deliberately contains transient Sets, so it is excluded
             // from persistence and the serializable state check is disabled.
             // https://stackoverflow.com/questions/61704805/getting-an-error-a-non-serializable-value-was-detected-in-the-state-when-using
-            getDefaultMiddleware({ serializableCheck: false }).prepend(
-                ...(withListeners ? [listenerMiddleware.middleware] : []),
-                lineDefinitionMiddleware
-            ),
+            const middlewares = getDefaultMiddleware({ serializableCheck: false }).prepend(lineDefinitionMiddleware);
+            // Keep the middleware tuple type intact, otherwise the thunk dispatch typing is lost.
+            return withListeners ? middlewares.prepend(listenerMiddleware.middleware) : middlewares;
+        },
         preloadedState,
     });
 export type RootStore = ReturnType<typeof createStore>;

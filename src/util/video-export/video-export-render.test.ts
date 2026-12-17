@@ -329,7 +329,7 @@ describe('video export frame timing', () => {
     });
 });
 
-const authoredTimeline = (...track: TimelineEntry[]): TimelineDocument => ({ version: 2, track });
+const authoredTimeline = (...track: TimelineEntry[]): TimelineDocument => ({ version: 3, track });
 const nodeEntry: TimelineEntry = { id: 'enter_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true };
 const edgeEntry: TimelineEntry = {
     id: 'enter_ab',
