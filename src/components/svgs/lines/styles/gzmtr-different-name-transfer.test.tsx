@@ -160,4 +160,33 @@ describe('Guangzhou transfer line style', () => {
             'M 0 0 L 0 50'
         );
     });
+
+    it('opens a single-line pill and carries the white channel across its rim', () => {
+        const graph = drawing();
+        const attrs = structuredClone(gzmtrInt2024.defaultAttrs);
+        // One badge only: the badge keeps a closed outline unless the band breaks it.
+        attrs.transfer = [[attrs.transfer[0][0]]];
+        attrs.columns = 2;
+        graph.setNodeAttribute('stn_a', StationType.GzmtrInt2024, attrs);
+        const doc = renderDrawing(graph);
+        // The visible span still stops outside the pill, so the juncture stays a real gap.
+        const baked = doc
+            .getElementById('line_transfer')!
+            .querySelector('[data-transfer-baked] path[stroke="white"]')!
+            .getAttribute('d')!;
+        const points = baked.match(/-?[\d.]+ -?[\d.]+/g)!.map(pair => pair.split(' ').map(Number));
+        const nearest = Math.min(...points.map(([x, y]) => Math.hypot(x, y)));
+        expect(nearest).toBeGreaterThan(0);
+        // And the mouth bridges it: one straight white run, from inside the pill to past the cut.
+        const bridge = doc.querySelectorAll('[data-transfer-mouth="stn_a"] path[stroke="white"]');
+        expect(bridge).toHaveLength(1);
+        const bridgeD = bridge[0].getAttribute('d')!;
+        expect(bridgeD).toMatch(/^M -?[\d.]+ -?[\d.]+ L -?[\d.]+ -?[\d.]+$/);
+        const [from, to] = bridgeD
+            .slice(1)
+            .split(' L ')
+            .map(pair => pair.split(' ').map(Number));
+        expect(Math.hypot(...(from as [number, number]))).toBeLessThan(nearest);
+        expect(Math.hypot(...(to as [number, number]))).toBeGreaterThanOrEqual(nearest);
+    });
 });

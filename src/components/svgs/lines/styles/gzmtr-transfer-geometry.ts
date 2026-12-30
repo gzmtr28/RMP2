@@ -175,6 +175,7 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
         clip: band?.frame ?? '',
         visible: [] as boolean[],
         channel: '',
+        whiteChannel: '',
         outerCap: '',
         innerCap: '',
     };
@@ -349,12 +350,35 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             const d = Math.hypot(x - osi.x, y - osi.y) - (ICON_FULL_WIDTH * GZMTR_2024_SCALE) / 2.9;
             outer = Math.min(outer, d - ICON_STROKE * 1.1 * GZMTR_2024_SCALE);
         }
-        return outer > (badges.length > 1 ? SMOOTHNESS - 1.5 : SMOOTHNESS + 3.5);
+        return outer > SMOOTHNESS - 1.5;
     });
 
     let channel = '';
+    let whiteChannel = '';
     let outerCap = '';
     let innerCap = '';
+    if (badges.length === 1) {
+        // A single-line pill has to lose its closed outline where the band arrives:
+        // run the white channel out of the pill and across the rim instead of capping it.
+        const points = band.points;
+        const atStart =
+            Math.hypot(points[0].x - station.x, points[0].y - station.y) <=
+            Math.hypot(points[points.length - 1].x - station.x, points[points.length - 1].y - station.y);
+        const edgeIndex = atStart ? visible.indexOf(true) : visible.lastIndexOf(true);
+        if (edgeIndex >= 0) {
+            const edge = points[edgeIndex];
+            const dx = edge.x - station.x;
+            const dy = edge.y - station.y;
+            const length = Math.hypot(dx, dy) || 1;
+            const ux = dx / length;
+            const uy = dy / length;
+            const from = makePoint(station.x + ux * STATION_INNER_PAD * 0.5, station.y + uy * STATION_INNER_PAD * 0.5);
+            const to = makePoint(edge.x + ux * 2 * GRID, edge.y + uy * 2 * GRID);
+            whiteChannel = `M ${formatNumber(from.x - station.x)} ${formatNumber(from.y - station.y)} L ${formatNumber(
+                to.x - station.x
+            )} ${formatNumber(to.y - station.y)}`;
+        }
+    }
     if (badges.length > 1) {
         const points = band.points;
         const atEnd =
@@ -395,20 +419,19 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
                 const ty = dy / length;
                 const nx = -ty;
                 const ny = tx;
-                if (Math.abs(dx) < 1e-6 && dy < 0) {
-                    const cap = (width: number, extra: number) => {
-                        const left = makePoint(end.x - nx * width, end.y - ny * width);
-                        const right = makePoint(end.x + nx * width + tx * extra, end.y + ny * width + ty * extra);
-                        const base = makePoint(end.x + nx * width, end.y + ny * width);
-                        return `M ${formatNumber(left.x - station.x)} ${formatNumber(left.y - station.y)} L ${formatNumber(
-                            right.x - station.x
-                        )} ${formatNumber(right.y - station.y)} L ${formatNumber(base.x - station.x)} ${formatNumber(
-                            base.y - station.y
-                        )} Z`;
-                    };
-                    outerCap = cap(BAND_WIDTH / 2, BAND_WIDTH / 2);
-                    innerCap = cap(CHANNEL_WIDTH / 2, CHANNEL_WIDTH / 2);
-                }
+                // Close the cut end of the channel in whatever direction the band leaves the station.
+                const cap = (width: number, extra: number) => {
+                    const left = makePoint(end.x - nx * width, end.y - ny * width);
+                    const right = makePoint(end.x + nx * width + tx * extra, end.y + ny * width + ty * extra);
+                    const base = makePoint(end.x + nx * width, end.y + ny * width);
+                    return `M ${formatNumber(left.x - station.x)} ${formatNumber(left.y - station.y)} L ${formatNumber(
+                        right.x - station.x
+                    )} ${formatNumber(right.y - station.y)} L ${formatNumber(base.x - station.x)} ${formatNumber(
+                        base.y - station.y
+                    )} Z`;
+                };
+                outerCap = cap(BAND_WIDTH / 2, BAND_WIDTH / 2);
+                innerCap = cap(CHANNEL_WIDTH / 2, CHANNEL_WIDTH / 2);
             }
         }
     }
@@ -419,6 +442,7 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
         inner: contourPath(innerValues, width, height, left, top),
         visible,
         channel,
+        whiteChannel,
         outerCap,
         innerCap,
     };

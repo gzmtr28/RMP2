@@ -201,16 +201,10 @@ function TransferBand({ id, path: input, newLine, handlePointerDown }: Props) {
 /** Paint the grey and white junction contours over stations at the line's z-index while keeping stations clickable. */
 function TransferMouths({ id, path, newLine }: Props) {
     const { junctions } = useTransfer(id, path, newLine);
-    const group = React.useRef<SVGGElement>(null);
-    const ids = junctions.map(end => end.id).join(' ');
-    React.useLayoutEffect(() => {
-        const element = group.current;
-        const parent = element?.parentElement;
-        const svg = parent?.parentElement;
-        if (parent && svg && svg.lastElementChild !== parent) svg.appendChild(parent);
-    }, [ids]);
+    // The svg layer already paints this post group after the main groups of the same zIndex,
+    // so the mouths cover stations at or below the line without reordering the React tree.
     return (
-        <g ref={group} pointerEvents="none">
+        <g pointerEvents="none">
             {junctions.map(end => (
                 <g key={`outer-${end.id}`} data-transfer-mouth={end.id} transform={`translate(${end.x} ${end.y})`}>
                     <path d={end.outer} fill="#aaa" />
@@ -223,6 +217,15 @@ function TransferMouths({ id, path, newLine }: Props) {
             {junctions.map(end => (
                 <g key={`inner-${end.id}`} data-transfer-mouth={end.id} transform={`translate(${end.x} ${end.y})`}>
                     <path d={end.inner} fill="white" />
+                    {end.whiteChannel && (
+                        <path
+                            d={end.whiteChannel}
+                            fill="none"
+                            stroke="white"
+                            strokeWidth={CHANNEL_WIDTH}
+                            strokeLinecap="butt"
+                        />
+                    )}
                     {end.channel && (
                         <path
                             d={end.channel}
