@@ -1,1 +1,6 @@
-{"name":"RMP2 preview","description":"railmapgen/rmp PR #1674 preview (single-badge transfer gap)","version":"1.16.0","homepage":"https://gzmtr28.github.io/RMP2/"}
+{
+    "component": "rmp",
+    "version": "9.9.9",
+    "environment": "PROD",
+    "instance": "gzmtr28.github.io"
+}
